@@ -9,6 +9,41 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+// Include C++ headers for C++23 features
+// These are included conditionally based on C++23 support
+#ifdef __cplusplus
+#include <span>
+#include <stop_token>
+#include <expected>
+#include <atomic>
+#include <thread>
+#include <vector>
+#include <array>
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
+// Include C++ headers for C++20 features
+#ifdef __cpp_lib_expected
+#include <expected>
+#endif
+
+// Include C++ headers for C++17 features
+#ifdef __cpp_lib_atomic_wait
+#include <atomic>
+#endif
+
+// Include C++ headers for C++11 features
+#ifdef __cpp_lib_unique_ptr
+#include <memory>
+#endif
+
+// Include C++ headers for C++98 features
+#ifdef __cpp_lib_array
+#include <array>
+#endif
+#endif // __cplusplus
+
 /* --- 1. Significators (Perceptual Band Energy) --- */
 typedef struct {
     float sub_rms;        /* 20 - 90 Hz energy */
@@ -97,3 +132,12 @@ void rta_graph_set_flight(RtaTopographicGraph *g, float flight_0_to_1);
 void rta_graph_process_block(RtaTopographicGraph *g, float *io_lr, size_t frames);
 
 #endif /* RTA_SFW_H */
+
+// C++23 headers for SDL3 audio processing
+// These are included conditionally based on C++23 support
+#ifdef __cplusplus
+#ifdef _SDL3_H
+#include "stem_mixer_bus.hpp"
+#include "stem_separation_controller.hpp"
+#endif // _SDL3_H
+#endif // __cplusplus

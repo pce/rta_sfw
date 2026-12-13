@@ -1,44 +1,39 @@
 cmake_minimum_required(VERSION 3.24)
-project(rta_sfw LANGUAGES C)
+project(rta_sfw_cpp23 LANGUAGES CXX)
 
-if(APPLE)
-    enable_language(OBJC)
-endif()
-
-set(CMAKE_C_STANDARD 23)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Build type" FORCE)
 endif()
 
-
-option(RTA_BUILD_RAYLIB    "Build Raylib example" ON)
-option(RTA_BUILD_3D_SHADER "Build 3D topographic flight-shader Raylib example" ON)
-option(RTA_BUILD_SDL3      "Build SDL3 example" ON)
+option(RTA_BUILD_RAYLIB "Build Raylib example" ON)
+option(RTA_BUILD_SDL3   "Build SDL3 example" ON)
 
 include(FetchContent)
 set(FETCHCONTENT_BASE_DIR "${CMAKE_BINARY_DIR}/deps" CACHE PATH "Fetched dependencies directory" FORCE)
 
-# Core DSP library (zero external dependencies)
-add_library(rta_sfw STATIC
-    src/rta_sfw.c
-    src/rta_sfw_abi.c
-)
-target_include_directories(rta_sfw
-    PUBLIC
+# ============================================================================
+# Pure C++23 Zero-Copy Operators Library (SDL3-agnostic, no C ABI)
+# ============================================================================
+
+add_library(rta_ops INTERFACE)
+target_compile_features(rta_ops INTERFACE cxx_std_23)
+target_include_directories(rta_ops
+    INTERFACE
         "${CMAKE_CURRENT_SOURCE_DIR}/includes"
+        "${CMAKE_CURRENT_SOURCE_DIR}/includes/operators"
 )
-if(UNIX AND NOT APPLE)
-    target_link_libraries(rta_sfw PUBLIC m)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(rta_ops INTERFACE -Wall -Wextra -Wpedantic)
 endif()
 
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(rta_sfw PRIVATE -Wall -Wextra -Wpedantic)
-endif()
+# ============================================================================
+# Raylib Example (Pure C++23)
+# ============================================================================
 
-# --- Raylib Example ---
 if(RTA_BUILD_RAYLIB)
     set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
     set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
@@ -50,27 +45,17 @@ if(RTA_BUILD_RAYLIB)
     )
     FetchContent_MakeAvailable(raylib)
 
-    add_executable(rta_raylib_simple examples/raylib/simple.c)
-    target_link_libraries(rta_raylib_simple PRIVATE rta_sfw raylib)
-    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    add_executable(rta_raylib_simple examples/raylib/simple.cpp)
+    target_link_libraries(rta_raylib_simple PRIVATE rta_ops raylib)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(rta_raylib_simple PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-
-    if(RTA_BUILD_3D_SHADER)
-        add_executable(rta_raylib_flight_shader examples/raylib/flight_terrain_shader.c)
-        target_include_directories(rta_raylib_flight_shader PRIVATE
-            "${CMAKE_CURRENT_SOURCE_DIR}/examples/raylib"
-        )
-        target_link_libraries(rta_raylib_flight_shader PRIVATE rta_sfw raylib)
-        if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-            target_compile_options(rta_raylib_flight_shader PRIVATE -Wall -Wextra -Wpedantic)
-        endif()
-    endif()
-
-
 endif()
 
-# --- SDL3 Example ---
+# ============================================================================
+# SDL3 Examples (Pure C++23)
+# ============================================================================
+
 if(RTA_BUILD_SDL3)
     set(SDL_SHARED OFF CACHE BOOL "" FORCE)
     set(SDL_STATIC ON CACHE BOOL "" FORCE)
@@ -83,24 +68,9 @@ if(RTA_BUILD_SDL3)
     )
     FetchContent_MakeAvailable(SDL3)
 
-    add_executable(rta_sdl3_simple examples/sdl3/simple.c)
-    target_link_libraries(rta_sdl3_simple PRIVATE rta_sfw SDL3::SDL3)
-    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(rta_sdl3_simple PRIVATE -Wall -Wextra -Wpedantic)
+    add_executable(rta_sdl3_finalizer_cpp examples/sdl3/FinalizerCli.cpp)
+    target_link_libraries(rta_sdl3_finalizer_cpp PRIVATE rta_ops SDL3::SDL3)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(rta_sdl3_finalizer_cpp PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-
-
-    add_executable(rta_sdl3_finalizer
-        examples/sdl3/finalizer.c
-        examples/sdl3/wav_stream_io.c
-    )
-    target_include_directories(rta_sdl3_finalizer PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/examples/sdl3"
-    )
-    target_link_libraries(rta_sdl3_finalizer PRIVATE rta_sfw SDL3::SDL3)
-    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(rta_sdl3_finalizer PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-
-
 endif()
