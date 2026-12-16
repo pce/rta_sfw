@@ -9,6 +9,9 @@ struct RtaContext {
     RtaTopographicGraph graph;
     float matrix[3][3];
     float base_air_width;
+    float base_ny_dry;
+    float base_ny_wet;
+    float ambience_mids;
 };
 
 static float clampf(float v, float lo, float hi) {
@@ -52,12 +55,16 @@ void rta_set_preset(RtaContext *ctx, RtaPresetId preset) {
     rta_graph_apply_preset(&ctx->graph, (int)preset);
 
     if (preset == RTA_PRESET_TECHNO_PUMPER) {
+        ctx->base_ny_dry = 0.72f;
+        ctx->base_ny_wet = 0.38f;
         ctx->matrix[RTA_SRC_KICK][RTA_TGT_SUB_GAIN]  = -0.35f;
         ctx->matrix[RTA_SRC_KICK][RTA_TGT_BODY_GAIN] = -0.45f;
         ctx->matrix[RTA_SRC_SUB][RTA_TGT_BODY_GAIN]  = -0.25f;
         ctx->matrix[RTA_SRC_KICK][RTA_TGT_AIR_WIDTH] =  0.20f;
         ctx->base_air_width = 1.25f;
     } else {
+        ctx->base_ny_dry = 0.80f;
+        ctx->base_ny_wet = 0.28f;
         ctx->matrix[RTA_SRC_SUB][RTA_TGT_BODY_GAIN]  = -0.20f;
         ctx->matrix[RTA_SRC_KICK][RTA_TGT_SUB_GAIN]  = -0.10f;
         ctx->matrix[RTA_SRC_KICK][RTA_TGT_BODY_GAIN] = -0.15f;
@@ -91,8 +98,27 @@ float rta_get_matrix_weight(const RtaContext *ctx, RtaMatrixSource src,
     return ctx->matrix[src][tgt];
 }
 
-void rta_process_interleaved_stereo(RtaContext *ctx, float *io_lr, size_t frames) {
-    if (!ctx || !io_lr || frames == 0) return;
+RTA_API void rta_set_matrix_coupling(RtaContext *ctx, RtaMatrixSource src,
+                                     RtaMatrixTarget tgt, float coupling_0_to_1) {
+    if (!ctx || src < 0 || src >= 3 || tgt < 0 || tgt >= 3) return;
+    ctx->matrix[src][tgt] = clampf(coupling_0_to_1, 0.0f, 1.0f);
+    sync_matrix_to_graph(ctx);
+}
+
+/* New York parallel bus blend (dry / wet in [0.0, 1.5]) and perspective readout (0..30 deg) */
+RTA_API void rta_set_ny_blend(RtaContext *ctx, float dry, float wet) {
+    if (!ctx) return;
+    ctx->graph.ny_dry = clampf(dry, 0.0f, 1.5f);
+    ctx->graph.ny_wet = clampf(wet, 0.0f, 1.5f);
+}
+
+RTA_API float rta_get_flight_deg(const RtaContext *ctx) {
+    if (!ctx) return 0.0f;
+    return clampf(ctx->graph.flight_tilt, 0.0f, 1.0f) * 30.0f;
+}
+
+RTA_API void rta_process_interleaved_stereo(RtaContext *ctx, float *io_lr, size_t frames) {
+    if (!ctx) return;
     sync_matrix_to_graph(ctx);
 
     size_t offset = 0;
@@ -130,13 +156,23 @@ void rta_process_split_stereo(RtaContext *ctx, const float *in_l, const float *i
     }
 }
 
+void rta_set_ambience_mids(RtaContext *ctx, float ambience_0_to_1) {
+    if (!ctx) return;
+    ctx->ambience_mids = clampf(ambience_0_to_1, 0.0f, 1.0f);
+}
+
+RTA_API float rta_get_ambience_mids(const RtaContext *ctx) {
+    if (!ctx) return 0.0f;
+    return ctx->ambience_mids;
+}
+
 void rta_get_telemetry(const RtaContext *ctx, RtaTelemetry *out_telemetry) {
     if (!ctx || !out_telemetry) return;
     out_telemetry->sub_rms    = ctx->graph.sig.sub_rms;
     out_telemetry->body_rms   = ctx->graph.sig.body_rms;
     out_telemetry->air_rms    = ctx->graph.sig.air_rms;
     out_telemetry->kick_env   = ctx->graph.sig.kick_env;
-    out_telemetry->sub_gain   = ctx->graph.sub_gain;
-    out_telemetry->body_gain  = ctx->graph.body_gain;
-    out_telemetry->air_gain   = ctx->graph.air_gain;
+    out_telemetry->sub_gain   = ctx->matrix[RTA_SRC_SUB][RTA_TGT_SUB_GAIN];
+    out_telemetry->body_gain  = ctx->matrix[RTA_SRC_SUB][RTA_TGT_BODY_GAIN];
+    out_telemetry->air_gain   = ctx->matrix[RTA_SRC_BODY][RTA_TGT_AIR_WIDTH];
 }

@@ -1,3 +1,6 @@
+#include "rta_ab_compare.h"
+#include "rta_sample_io.h"
+#include "rta_sndfile_io.h"
 #include "rta_sfw_abi.h"
 #include "wav_stream_io.h"
 #include <SDL3/SDL.h>
@@ -49,6 +52,13 @@ typedef struct {
     int skip_every;     /* 0 = disabled; N > 0 skips every N-th slice (1-indexed) */
     bool drop_skipped;  /* true = omit skipped/outside frames; false = pass dry */
 
+    
+    /* Sample-rate converter & output format */
+    RtaSrcQuality src_quality;
+    int bit_depth;    /* 12, 16, 24, or 32 (when is_float is true) */
+    bool is_float;    /* true for 32f */
+    bool apply_dither;
+    
     DspVariantConfig cfg_a;
     DspVariantConfig cfg_b;
 } FinalizerCli;
@@ -127,12 +137,66 @@ static void print_help(const char *prog) {
         prog);
 }
 
+static bool parse_src_quality(const char *s, RtaSrcQuality *out_q) {
+    if (!s || !out_q) return false;
+    if (strcmp(s, "0") == 0 || strcmp(s, "fast") == 0 || strcmp(s, "fastest") == 0) {
+        *out_q = RTA_SRC_QUALITY_FAST;
+        return true;
+    }
+    if (strcmp(s, "1") == 0 || strcmp(s, "med") == 0 || strcmp(s, "medium") == 0) {
+        *out_q = RTA_SRC_QUALITY_MEDIUM;
+        return true;
+    }
+    if (strcmp(s, "2") == 0 || strcmp(s, "best") == 0 || strcmp(s, "high") == 0) {
+        *out_q = RTA_SRC_QUALITY_BEST;
+        return true;
+    }
+    if (strcmp(s, "3") == 0 || strcmp(s, "zoh") == 0 || strcmp(s, "retro") == 0 ||
+        strcmp(s, "retro_zoh") == 0) {
+        *out_q = RTA_SRC_QUALITY_RETRO_ZOH;
+        return true;
+    }
+    return false;
+}
+
+static bool parse_bit_depth(const char *s, int *out_bits, bool *out_float) {
+    if (!s || !out_bits || !out_float) return false;
+    if (strcmp(s, "12") == 0) {
+        *out_bits = 12;
+        *out_float = false;
+        return true;
+    }
+    if (strcmp(s, "16") == 0) {
+        *out_bits = 16;
+        *out_float = false;
+        return true;
+    }
+    if (strcmp(s, "24") == 0) {
+        *out_bits = 24;
+        *out_float = false;
+        return true;
+    }
+    if (strcmp(s, "32f") == 0 || strcmp(s, "32F") == 0 ||
+        strcmp(s, "f32") == 0 || strcmp(s, "float") == 0) {
+        *out_bits = 32;
+        *out_float = true;
+        return true;
+    }
+    return false;
+}
+
 static bool parse_cli(int argc, char **argv, FinalizerCli *cli) {
     memset(cli, 0, sizeof(*cli));
     cli->out_path = "finalized.wav";
-    cli->sample_rate = 48000;
     cli->cfg_a.preset = 0;
     cli->cfg_b.preset = 1;
+    
+    /*  cli->sample_rate = 48000; */
+    cli->sample_rate = 44100;
+    cli->src_quality = RTA_SRC_QUALITY_MEDIUM;
+    cli->bit_depth = 16;
+    cli->is_float = false;
+    cli->apply_dither = true;
 
     for (int i = 1; i < argc; ++i) {
         const char *a = argv[i];
@@ -225,6 +289,18 @@ static bool parse_cli(int argc, char **argv, FinalizerCli *cli) {
             cli->cfg_b.has_kick_body = true;
             cli->cfg_b.kick_body = clampf(strtof(argv[++i], NULL), -1.0f, 1.0f);
             cli->ab_compare = true;
+        }
+
+        } else if (strcmp(a, "--bit-depth") == 0 && i + 1 < argc) {
+            if (!parse_bit_depth(argv[++i], &cli->bit_depth, &cli->is_float)) {
+                fprintf(stderr, "Invalid --bit-depth; use 12, 16, 24, or 32f.\n");
+                return false;
+            }
+        } else if (strcmp(a, "--src-quality") == 0 && i + 1 < argc) {
+            if (!parse_src_quality(argv[++i], &cli->src_quality)) {
+                fprintf(stderr, "Invalid --src-quality; use fast, medium, best, or zoh.\n");
+                return false;
+            }
         } else {
             fprintf(stderr, "Unknown or incomplete argument: %s\n", a);
             print_help(argv[0]);

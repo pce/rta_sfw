@@ -15,20 +15,7 @@ option(RTA_BUILD_SDL3   "Build SDL3 example" ON)
 include(FetchContent)
 set(FETCHCONTENT_BASE_DIR "${CMAKE_BINARY_DIR}/deps" CACHE PATH "Fetched dependencies directory" FORCE)
 
-# ============================================================================
-# Pure C++23 Zero-Copy Operators Library (SDL3-agnostic, no C ABI)
-# ============================================================================
 
-add_library(rta_ops INTERFACE)
-target_compile_features(rta_ops INTERFACE cxx_std_23)
-target_include_directories(rta_ops
-    INTERFACE
-        "${CMAKE_CURRENT_SOURCE_DIR}/includes"
-        "${CMAKE_CURRENT_SOURCE_DIR}/includes/operators"
-)
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(rta_ops INTERFACE -Wall -Wextra -Wpedantic)
-endif()
 
 # ============================================================================
 # Raylib Example (Pure C++23)
@@ -68,9 +55,70 @@ if(RTA_BUILD_SDL3)
     )
     FetchContent_MakeAvailable(SDL3)
 
-    add_executable(rta_sdl3_finalizer_cpp examples/sdl3/FinalizerCli.cpp)
+    add_executable(rta_sdl3_finalizer
+        examples/sdl3/finalizer.c
+        examples/sdl3/rta_ab_compare.c
+        examples/common/rta_sndfile_io.c
+        examples/sdl3/FinalizerCli.cpp
+    )
     target_link_libraries(rta_sdl3_finalizer_cpp PRIVATE rta_ops SDL3::SDL3)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(rta_sdl3_finalizer_cpp PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(rta_sdl3_finalizer PRIVATE -Wall -Wextra -Wpedantic)
     endif()
+    target_include_directories(rta_sdl3_finalizer PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/examples/sdl3"
+    "${CMAKE_CURRENT_SOURCE_DIR}/examples/common")
+    
+    
+    add_executable(rta_ab_batch
+        examples/common/ab_batch_runner.c
+        examples/common/rta_sample_io.c
+        examples/common/rta_sndfile_io.c
+        examples/sdl3/rta_ab_compare.c
+    )
+    target_include_directories(rta_ab_batch PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/includes"
+        "${CMAKE_CURRENT_SOURCE_DIR}/examples/common"
+        "${CMAKE_CURRENT_SOURCE_DIR}/examples/sdl3"
+    )
+    target_link_libraries(rta_ab_batch PRIVATE rta_sample_io m)
+    if(SndFile_FOUND)
+        target_link_libraries(rta_ab_batch PRIVATE SndFile::sndfile)
+    endif()
+    if(SampleRate_FOUND)
+        target_link_libraries(rta_ab_batch PRIVATE SampleRate::samplerate)
+    endif()
+
+
 endif()
+
+# ============================================================================
+# Pure C++23 Zero-Copy Operators Library (SDL3-agnostic, no C ABI)
+# ============================================================================
+
+add_library(rta_sample_io STATIC
+    examples/common/rta_sample_io.c
+)
+target_include_directories(rta_sample_io PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/includes"
+    "${CMAKE_CURRENT_SOURCE_DIR}/examples/common"
+)
+if(SndFile_FOUND)
+    target_link_libraries(rta_sample_io PRIVATE SndFile::sndfile)
+endif()
+if(SampleRate_FOUND)
+    target_link_libraries(rta_sample_io PRIVATE SampleRate::samplerate)
+endif()
+
+add_library(rta_ops INTERFACE)
+target_compile_features(rta_ops INTERFACE cxx_std_23)
+target_include_directories(rta_ops
+    INTERFACE
+        "${CMAKE_CURRENT_SOURCE_DIR}/includes"
+        "${CMAKE_CURRENT_SOURCE_DIR}/includes/operators"
+)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(rta_ops INTERFACE -Wall -Wextra -Wpedantic)
+endif()
+
+

@@ -22,11 +22,12 @@ extern "C" {
   #define RTA_API
 #endif
 
-typedef struct RtaContext RtaContext;
+typedef struct RtaContext RtaContext; /* perhaps enfolded auto-deduce over reduce redunancy in g++99 bonus or not, literate safing struct */
 
 typedef enum {
     RTA_PRESET_STUDIO_54 = 0,
-    RTA_PRESET_TECHNO_PUMPER = 1
+    RTA_PRESET_TECHNO_PUMPER = 1,
+    RTA_PRESET_MIDNITE = 2
 } RtaPresetId;
 
 typedef enum {
@@ -65,10 +66,21 @@ RTA_API void rta_set_matrix_weight(RtaContext *ctx, RtaMatrixSource src,
 RTA_API float rta_get_matrix_weight(const RtaContext *ctx, RtaMatrixSource src,
                                     RtaMatrixTarget tgt);
 
+RTA_API void rta_set_matrix_coupling(RtaContext *ctx, RtaMatrixSource src,
+                                     RtaMatrixTarget tgt, float coupling_0_to_1);
+
 /* Real-time audio thread (zero allocations, deterministic) */
 RTA_API void rta_process_interleaved_stereo(RtaContext *ctx, float *io_lr, size_t frames);
 RTA_API void rta_process_split_stereo(RtaContext *ctx, const float *in_l, const float *in_r,
                                       float *out_l, float *out_r, size_t frames);
+
+/* Single reversible/sane parameter [0.0..1.0]: 0.0 = neutral, 1.0 = airy/thinned mids + cloud width */
+RTA_API void rta_set_ambience_mids(RtaContext *ctx, float ambience_0_to_1);
+RTA_API float rta_get_ambience_mids(const RtaContext *ctx);
+
+/* New York parallel bus blend (dry / wet in [0.0, 1.5]) and perspective readout (0..30 deg) */
+RTA_API void rta_set_ny_blend(RtaContext *ctx, float dry, float wet);
+RTA_API float rta_get_flight_deg(const RtaContext *ctx);
 
 /* UI / meter thread snapshot */
 RTA_API void rta_get_telemetry(const RtaContext *ctx, RtaTelemetry *out_telemetry);

@@ -124,6 +124,10 @@ typedef struct {
     /* Significators & Safety */
     RtaSignificators sig;
     RtaSweetSpotState protector;
+
+    /* New York parallel bus blend */
+    float ny_dry;
+    float ny_wet;
 } RtaTopographicGraph;
 
 void rta_graph_init(RtaTopographicGraph *g, float sample_rate);
