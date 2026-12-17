@@ -13,10 +13,10 @@
 #include <vector>
 
 #include "rtacc/RtaOperatorCore.hpp"
-#include "rtacc/BiquadOperator.hpp"
-#include "rtacc/MsWidthOperator.hpp"
-#include "rtacc/SweetSpotOperator.hpp"
-#include "rtacc/TopographicGraphOp.hpp"
+#include "rtacc/operators/BiquadOperator.hpp"
+#include "rtacc/operators/MsWidthOperator.hpp"
+#include "rtacc/operators/SweetSpotOperator.hpp"
+#include "rtacc/operators/TopographicGraphOp.hpp"
 #include "rtacc/OperatorPipeline.hpp"
 
 #include <catch2/catch_test_macros.hpp>

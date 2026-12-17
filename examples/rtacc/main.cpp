@@ -2,15 +2,18 @@
 #include <cstdio>
 #include <span>
 
-#include "io/WavStreamIo.hpp"
-#include "operators/NewYorkCompressionOp.hpp"
-#include "operators/OperatorPipeline.hpp"
-#include "operators/TopographicGraphOp.hpp"
+#include "rtacc/io/WavStreamIo.hpp"
+#include "rtacc/operators/NewYorkCompressionOp.hpp"
+#include "rtacc/operators/OperatorPipeline.hpp"
+#include "rtacc/operators/TopographicGraphOp.hpp"
 
 int main() {
-    using namespace rta::sfw::io;
-    using namespace rta::sfw::ops;
+    // using namespace rta::sfw::io;
+    // using namespace rta::sfw::ops;
+    using namespace rtacc::io;
+    using namespace rtacc::ops;
 
+ 
     constexpr size_t kBlockFrames = 1024;
 
     WavStereoReader reader;

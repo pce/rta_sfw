@@ -8,7 +8,11 @@
 #include <span>
 #include <string_view>
 
-#include "RtaOperatorCore.hpp"
+
+#include "rtacc/RtaSfwOps.hpp"
+#include "rtacc/RtaOperatorCore.hpp"
+
+
 
 namespace rtacc {
 

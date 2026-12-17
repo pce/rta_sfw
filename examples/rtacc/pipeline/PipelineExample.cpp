@@ -32,7 +32,7 @@
 #include "rtacc/operators/SweetSpotOperator.hpp"
 #include "rtacc/operators/TopographicGraphOp.hpp"
 #include "rtacc/operators/OperatorPipeline.hpp"
-#include "rtacc/operators/FixedStereoScratch.hpp"
+#include "rtacc/FixedStereoScratch.hpp"
 
 // ============================================================================
 // Helper: Simple WAV file I/O (minimal implementation)
@@ -137,7 +137,14 @@ int main(int argc, char** argv) {
     std::cout << std::endl;
 
     // Create operators for the pipeline
-    // Lowpass filter (1000 Hz)
+    // BiquadOperator: Second-order IIR filter (lowpass, highpass, bandpass, shelf, notch, allpass)
+    //   - Lowpass: Passes frequencies below cutoff, attenuates above
+    //   - Highpass: Passes frequencies above cutoff, attenuates below
+    //   - Bandpass: Passes frequencies around cutoff, attenuates elsewhere
+    //   - Lowshelf: Boosts/cuts low frequencies below cutoff
+    //   - Highshelf: Boosts/cuts high frequencies above cutoff
+    //   - Notch: Attenuates narrow band around cutoff (notch filter)
+    //   - Allpass: Preserves magnitude, shifts phase
     BiquadOperator<2048> lowpass{"Lowpass", {.kind = BiquadKind::Lowpass, .freqHz = 1000.0f}};
     
     // Highpass filter (1000 Hz)
@@ -158,13 +165,23 @@ int main(int argc, char** argv) {
     // Allpass filter (1000 Hz)
     BiquadOperator<2048> allpass{"Allpass", {.kind = BiquadKind::Allpass, .freqHz = 1000.0f}};
     
-    // MS Width (stereo widener)
+    // MsWidthOperator: Mid/Side stereo width control
+    //   - Converts to mid/side, applies width gain, converts back to L/R
+    //   - Positive width: Widens stereo image
+    //   - Negative width: Narrows stereo image (to mono)
     MsWidthOperator<2048> ms_width{"MS Width"};
     
-    // Sweet Spot (limiter)
+    // SweetSpotOperator: Dynamic range compressor with ceiling
+    //   - Compresses signal to stay below ceiling (prevents clipping)
+    //   - Drive: Input gain before compression
+    //   - Attack/Release: Time constants for compression curve
     SweetSpotOperator<2048> sweet_spot{.ceilingDb = -1.0f, .drive = 1.0f, .attackMs = 0.5f, .releaseMs = 80.0f};
     
-    // Topographic Graph (frequency band processor)
+    // TopographicGraphOp: Frequency band processor (sub, body, air)
+    //   - Sub band: 20-90 Hz (bass foundation)
+    //   - Body band: 90-2500 Hz (midrange content)
+    //   - Air band: 2500+ Hz (high frequencies, air)
+    //   - Applies different processing to each band
     TopographicGraphOp<2048> topographic{"Topographic Graph"};
 
     // Create pipeline with operators

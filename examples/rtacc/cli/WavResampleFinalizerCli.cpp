@@ -6,11 +6,11 @@
 #include <span>
 #include <string_view>
 
-#include "io/WavStreamIo.hpp"
-#include "operators/NewYorkCompressionOp.hpp"
-#include "operators/OperatorPipeline.hpp"
-#include "operators/StereoResamplerOp.hpp"
-#include "operators/TopographicGraphOp.hpp"
+#include "rtacc/io/WavStreamIo.hpp"
+#include "rtacc/operators/NewYorkCompressionOp.hpp"
+#include "rtacc/operators/OperatorPipeline.hpp"
+#include "rtacc/operators/StereoResamplerOp.hpp"
+#include "rtacc/operators/TopographicGraphOp.hpp"
 
 namespace {
 

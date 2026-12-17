@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace rta::sfw::io {
+namespace rtacc::io {
 
 enum class WavError : uint8_t {
     OpenFailed,

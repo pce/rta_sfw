@@ -215,7 +215,7 @@ int main(int argc, char** argv) {
     }
 
     // 5. Render Docs Landing Index (dist_web/docs/index.html)
-    std::string overview = "<div class=\"tag\">ENGINE DOCUMENTATION</div>"
+    std::string overview = "<div class=\"tag\">DOCUMENTATION</div>"
                            "<p style=\"margin-top:12px;font-size:13px;line-height:1.6;\">"
                            "Select a plain-text building-block guide (<code>docs/*.txt</code>) or a C++23 header module "
                            "(<code>src/**/*.hpp</code>) from the left navigation tree to inspect <code>///</code> API docs "

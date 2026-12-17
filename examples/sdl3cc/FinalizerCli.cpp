@@ -6,12 +6,10 @@
 #include <span>
 #include <string_view>
 
-extern "C" {
-#include "wav_stream_io.h"
-}
+#include "rtacc/io/WavStreamIo.hpp"
 
-#include "operators/OperatorPipeline.hpp"
-#include "operators/TopographicGraphOp.hpp"
+#include "rtacc/operators/OperatorPipeline.hpp"
+#include "rtacc/operators/TopographicGraphOp.hpp"
 
 namespace {
 
