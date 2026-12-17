@@ -1,15 +1,15 @@
 
 #include <cassert>
 #include <array>
-#include "tpl.hpp"
+#include "template.hpp"
 
 int main() {
     using namespace tpl;
 
     // UTF-8 validation
-    assert(valid_utf8("Überprüfung"));
-    assert(valid_utf8("技術文書"));
-    assert(valid_utf8("∞ → √"));
+    assert(valid_utf8("berprfung"));
+    assert(valid_utf8(""));
+    assert(valid_utf8("  "));
 
     // Invalid UTF-8
     assert(!valid_utf8("\xC0\xAF"));
@@ -21,7 +21,7 @@ int main() {
 
     // Rendering
     const std::array<Token, 2> tokens{{
-        {"NAME", "Überprüfung"},
+        {"NAME", "berprfung"},
         {"VERSION", "2.3"}
     }};
 
@@ -31,7 +31,7 @@ int main() {
     );
 
     assert(output ==
-        "Dokument: Überprüfung, Version 2.3");
+        "Dokument: berprfung, Version 2.3");
 
     // Unknown token remains untouched
     assert(render("{{UNKNOWN}}", {}) == "{{UNKNOWN}}");

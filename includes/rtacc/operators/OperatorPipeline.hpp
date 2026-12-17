@@ -8,7 +8,7 @@
 
 #include "RtaOperatorCore.hpp"
 
-namespace rta::sfw::ops {
+namespace rtacc {
 
 // Zero-overhead compile-time pipeline of StereoOperator instances.
 // Uses std::tuple and fold expressions for static polymorphism (no virtual calls).
@@ -117,4 +117,4 @@ private:
     Op op_;
 };
 
-} // namespace rta::sfw::ops
+} // namespace rtacc

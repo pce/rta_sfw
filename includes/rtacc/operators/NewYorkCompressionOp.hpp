@@ -9,7 +9,7 @@
 
 #include "RtaOperatorCore.hpp"
 
-namespace rta::sfw::ops {
+namespace rtacc {
 
 enum class SidechainSource : uint8_t {
     SelfKey,      // Keyed from the input signal itself
@@ -224,4 +224,4 @@ private:
 
 static_assert(StereoOperator<NewYorkCompressionOp<2048>>);
 
-} // namespace rta::sfw::ops
+} // namespace rtacc

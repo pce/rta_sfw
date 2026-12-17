@@ -1,4 +1,4 @@
-#include "core/template.hpp"
+#include "template.hpp"
 #include <filesystem>
 #include <vector>
 #include <algorithm>
@@ -106,6 +106,15 @@ int main(int argc, char** argv) {
     }
     std::sort(hpp_files.begin(), hpp_files.end());
 
+    // 3. Collect includes/rtacc/**/*.hpp headers (C++23 operators)
+    std::vector<fs::path> rtacc_files;
+    if (fs::exists(root_dir / "includes" / "rtacc")) {
+        for (const auto& e : fs::recursive_directory_iterator(root_dir / "includes" / "rtacc")) {
+            if (e.is_regular_file() && e.path().extension() == ".hpp") rtacc_files.push_back(e.path());
+        }
+    }
+    std::sort(rtacc_files.begin(), rtacc_files.end());
+
     auto build_toc = [&](std::string_view active_href) {
         std::string guide_links, api_links;
         for (const auto& p : txt_files) {
@@ -167,6 +176,38 @@ int main(int argc, char** argv) {
         tpl::Token tokens[] = {
             {"DOC_TITLE",    rel},
             {"DOC_SUBTITLE", "API &amp; LITERATE CODE // src/" + rel},
+            {"TOC_SIDEBAR",  build_toc(href)},
+            {"DOC_CONTENT",  body}
+        };
+        tpl::save_file((out_dir / href).string(), tpl::render(page_tpl, tokens));
+    }
+
+    // 5. Render Literate API Pages (includes/rtacc/**/*.hpp)
+    for (const auto& p : rtacc_files) {
+        std::string rel  = fs::relative(p, root_dir / "includes" / "rtacc").generic_string();
+        std::string href = "api_rtacc_" + slugify(rel);
+        auto [items, src_html] = parse_literate_header(p);
+
+        std::string body = "<div class=\"tag\">HEADER MODULE // includes/rtacc/" + rel + "</div>";
+        if (items.empty()) {
+            body += "<p style=\"margin-top:12px;font-size:13px;\">No <code>///</code> doc comments yet. Expand full literate source below.</p>";
+        } else {
+            for (const auto& item : items) {
+                std::string lref = "#L" + std::to_string(item.line_num);
+                body += "<div class=\"api-entry\">"
+                        "<div class=\"api-doc\">" + html_escape(item.doc_text) + "</div>"
+                        "<pre class=\"code-box\"><a class=\"line-ref\" href=\"" + lref + "\">[L" +
+                        std::to_string(item.line_num) + "]</a>" + html_escape(item.signature) + "</pre>"
+                        "</div>";
+            }
+        }
+
+        body += "<details class=\"literate-src\" open><summary>LITERATE SOURCE // includes/rtacc/" + rel + "</summary>"
+                "<pre class=\"code-box\" style=\"margin-top:0;border-top:0;\">" + src_html + "</pre></details>";
+
+        tpl::Token tokens[] = {
+            {"DOC_TITLE",    rel},
+            {"DOC_SUBTITLE", "API &amp; LITERATE CODE // includes/rtacc/" + rel},
             {"TOC_SIDEBAR",  build_toc(href)},
             {"DOC_CONTENT",  body}
         };

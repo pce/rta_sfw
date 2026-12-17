@@ -1,4 +1,4 @@
-#include "core/template.hpp"
+#include "template.hpp"
 #include <filesystem>
 #include <vector>
 #include <algorithm>

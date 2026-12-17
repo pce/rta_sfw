@@ -1,8 +1,8 @@
 #pragma once
 
-#include "RtaOperatorCore.hpp"
+#include "rta_sfw_ops.hpp"
 
-namespace rta::sfw::ops {
+namespace rtacc {
 
 // Biquad filter operator for stereo audio
 // Supports: Lowpass, Highpass, Bandpass, Lowshelf, Highshelf, Notch, Allpass
@@ -174,4 +174,4 @@ private:
 
 static_assert(StereoOperator<BiquadOperator<2048>>);
 
-} // namespace rta::sfw::ops
+} // namespace rtacc

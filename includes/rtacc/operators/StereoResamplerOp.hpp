@@ -10,7 +10,7 @@
 
 #include "RtaOperatorCore.hpp"
 
-namespace rta::sfw::ops {
+namespace rtacc {
 
 struct ResamplerConfig {
     float srcSampleRate = 44100.0f;
@@ -229,4 +229,4 @@ private:
 
 static_assert(StereoOperator<StereoResamplerOp<2048, 4096>>);
 
-} // namespace rta::sfw::ops
+} // namespace rtacc

@@ -2,7 +2,7 @@
 
 #include "RtaOperatorCore.hpp"
 
-namespace rta::sfw::ops {
+namespace rtacc {
 
 // Sweet spot protector operator
 // Combines envelope limiter + fast soft clipper to prevent clipping
@@ -152,4 +152,4 @@ private:
 
 static_assert(StereoOperator<SweetSpotOperator<2048>>);
 
-} // namespace rta::sfw::ops
+} // namespace rtacc

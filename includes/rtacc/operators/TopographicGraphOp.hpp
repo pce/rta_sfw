@@ -5,7 +5,7 @@
 #include "RtaOperatorCore.hpp"
 #include "SweetSpotOperator.hpp"
 
-namespace rta::sfw::ops {
+namespace rtacc {
 
 struct TopographicSignificators {
     float subRms = 0.0f;
@@ -244,4 +244,4 @@ private:
 
 static_assert(StereoOperator<TopographicGraphOp<2048>>);
 
-} // namespace rta::sfw::ops
+} // namespace rtacc

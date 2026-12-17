@@ -1,22 +1,19 @@
 #pragma once
 
-#include <algorithm>
-#include <array>
-#include <bit>
-#include <concepts>
 #include <cstddef>
 #include <cstdint>
-#include <expected>
-#include <limits>
-#include <span>
 #include <string_view>
+#include <array>
+#include <span>
+#include <expected>
+#include <atomic>
+#include <concepts>
 #include <type_traits>
-#include <utility>
 
-namespace rta::sfw::ops {
+namespace rtacc {
 
 // ============================================================================
-// Error Handling
+// OpError: Error codes for operator operations
 // ============================================================================
 
 enum class OpError : uint8_t {
@@ -122,7 +119,7 @@ public:
 
         // Precompute biquad coefficients
         const float w = 2.0f * std::numbers::pi_v<float> * sampleRate_ / static_cast<float>(44100.0f);
-        const float w0 = 2.0f * std::numbers::pi_v<float> * sampleRate_ * params.freqHz / (44100.0f * static_cast<float>(sampleRate_));
+        const float w0 = 2.0f * std::numbers::pi_v<float> * params.freqHz / (44100.0f * static_cast<float>(sampleRate_));
         const float gain = params.gainDb / 20.0f;
         const float ag = std::pow(10.0f, gain);
         const float gainLinear = (ag + 1.0f) / 2.0f;
@@ -290,4 +287,4 @@ concept StereoOperator = requires(StereoOperator op, const StereoOperator& cop, 
     { op.reset() } -> std::noexcept;
 };
 
-} // namespace rta::sfw::ops
+} // namespace rtacc

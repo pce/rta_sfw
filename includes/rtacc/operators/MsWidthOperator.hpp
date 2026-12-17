@@ -2,7 +2,7 @@
 
 #include "RtaOperatorCore.hpp"
 
-namespace rta::sfw::ops {
+namespace rtacc {
 
 // Mid/Side width operator for stereo audio
 // Smooths and controls stereo width via mid/side processing
@@ -145,4 +145,4 @@ private:
 
 static_assert(StereoOperator<MsWidthOperator<2048>>);
 
-} // namespace rta::sfw::ops
+} // namespace rtacc
